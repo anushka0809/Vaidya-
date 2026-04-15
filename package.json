@@ -1,0 +1,24 @@
+{
+  "name": "vaidya-health-platform",
+  "version": "1.0.0",
+  "description": "Vaidya - AI-Powered Healthcare Platform Template with Health Heatmap, Interactive Nurse, Multimodal Diagnostics & VAPI Integration",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js",
+    "dev:all": "concurrently \"npm run dev\" \"npm run server\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "leaflet": "^1.9.4",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "concurrently": "^9.0.0"
+  },
+  "keywords": ["healthcare", "telemedicine", "ai", "heatmap", "vapi", "supabase"],
+  "license": "MIT"
+}

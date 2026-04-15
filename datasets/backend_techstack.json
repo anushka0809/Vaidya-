@@ -1,0 +1,196 @@
+{
+  "project": "Vaidya Health Platform",
+  "dataset": "Backend Tech Stack",
+  "version": "1.0.0",
+  "last_updated": "2026-04-15",
+  "stack": {
+    "runtime": {
+      "name": "Node.js",
+      "version": ">=18.0.0",
+      "purpose": "Server-side API layer and Supabase service-role operations"
+    },
+    "framework": {
+      "name": "Express.js",
+      "version": "^4.21.0",
+      "purpose": "RESTful API routing, middleware pipeline, and static file serving"
+    },
+    "database": {
+      "name": "Supabase (PostgreSQL)",
+      "version": "Latest",
+      "purpose": "Managed PostgreSQL with Auth, Realtime, Storage, and Edge Functions",
+      "dashboard": "https://app.supabase.com"
+    },
+    "authentication": {
+      "provider": "Supabase Auth",
+      "methods": ["email/password", "magic_link", "oauth_google"],
+      "jwt": true
+    }
+  },
+  "supabase_tables": {
+    "auth_users": {
+      "managed_by": "Supabase Auth",
+      "description": "Built-in user management table with email, password hash, metadata",
+      "used_by": ["auth", "all_features"]
+    },
+    "user_profiles": {
+      "description": "Extended user data: display name, avatar, health preferences",
+      "columns": {
+        "id": "UUID PRIMARY KEY REFERENCES auth.users(id)",
+        "display_name": "TEXT",
+        "avatar_url": "TEXT",
+        "date_of_birth": "DATE",
+        "blood_group": "TEXT",
+        "emergency_contact": "TEXT",
+        "created_at": "TIMESTAMPTZ DEFAULT NOW()",
+        "updated_at": "TIMESTAMPTZ DEFAULT NOW()"
+      },
+      "rls": true
+    },
+    "heatmap_data": {
+      "description": "Geographic health data points for the health heatmap visualization",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "latitude": "DOUBLE PRECISION NOT NULL",
+        "longitude": "DOUBLE PRECISION NOT NULL",
+        "health_index": "DECIMAL(5,2) CHECK (health_index BETWEEN 0 AND 100)",
+        "disease_category": "TEXT",
+        "severity": "TEXT CHECK (severity IN ('low','medium','high','critical'))",
+        "region_name": "TEXT",
+        "population_affected": "INTEGER DEFAULT 0",
+        "data_source": "TEXT",
+        "recorded_at": "TIMESTAMPTZ DEFAULT NOW()",
+        "metadata": "JSONB DEFAULT '{}'"
+      },
+      "rls": true,
+      "indexes": ["(latitude, longitude)", "(disease_category)", "(recorded_at)"]
+    },
+    "heatmap_regions": {
+      "description": "Predefined geographic regions with GeoJSON boundaries",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "name": "TEXT NOT NULL",
+        "geojson": "JSONB NOT NULL",
+        "avg_health_index": "DECIMAL(5,2)",
+        "total_reports": "INTEGER DEFAULT 0",
+        "last_updated": "TIMESTAMPTZ DEFAULT NOW()"
+      },
+      "rls": true
+    },
+    "nurse_conversations": {
+      "description": "Chat history between users and the AI nurse assistant",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "user_id": "UUID REFERENCES auth.users(id) ON DELETE CASCADE",
+        "session_id": "UUID NOT NULL",
+        "role": "TEXT CHECK (role IN ('user','nurse','system'))",
+        "content": "TEXT NOT NULL",
+        "symptoms_detected": "TEXT[] DEFAULT '{}'",
+        "sentiment": "TEXT",
+        "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+      },
+      "rls": true,
+      "indexes": ["(user_id, session_id)", "(created_at)"]
+    },
+    "nurse_diagnoses": {
+      "description": "AI-generated preliminary diagnoses from nurse interactions",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "user_id": "UUID REFERENCES auth.users(id) ON DELETE CASCADE",
+        "session_id": "UUID NOT NULL",
+        "symptoms": "TEXT[] NOT NULL",
+        "possible_conditions": "JSONB DEFAULT '[]'",
+        "severity_score": "DECIMAL(3,2)",
+        "recommendations": "TEXT[]",
+        "disclaimer_acknowledged": "BOOLEAN DEFAULT FALSE",
+        "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+      },
+      "rls": true
+    },
+    "feed_entries": {
+      "description": "Live feed items — diagnostic captures, health updates, community posts",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "user_id": "UUID REFERENCES auth.users(id) ON DELETE CASCADE",
+        "feed_type": "TEXT CHECK (feed_type IN ('diagnostic','update','alert','community'))",
+        "title": "TEXT",
+        "content": "TEXT",
+        "media_url": "TEXT",
+        "media_type": "TEXT CHECK (media_type IN ('image','video','audio'))",
+        "analysis_result": "JSONB DEFAULT '{}'",
+        "visibility": "TEXT DEFAULT 'private' CHECK (visibility IN ('private','public','doctor'))",
+        "created_at": "TIMESTAMPTZ DEFAULT NOW()"
+      },
+      "rls": true,
+      "realtime": true
+    },
+    "vapi_sessions": {
+      "description": "Voice AI call session logs and transcripts",
+      "columns": {
+        "id": "UUID PRIMARY KEY DEFAULT gen_random_uuid()",
+        "user_id": "UUID REFERENCES auth.users(id) ON DELETE CASCADE",
+        "vapi_call_id": "TEXT",
+        "status": "TEXT CHECK (status IN ('initiated','active','completed','failed'))",
+        "duration_seconds": "INTEGER",
+        "transcript": "JSONB DEFAULT '[]'",
+        "summary": "TEXT",
+        "follow_up_actions": "JSONB DEFAULT '[]'",
+        "started_at": "TIMESTAMPTZ DEFAULT NOW()",
+        "ended_at": "TIMESTAMPTZ"
+      },
+      "rls": true
+    }
+  },
+  "api_endpoints": {
+    "auth": {
+      "POST /api/auth/register": "Register new user with email/password",
+      "POST /api/auth/login": "Login and return JWT session",
+      "POST /api/auth/logout": "Invalidate current session",
+      "GET /api/auth/me": "Get current user profile",
+      "PUT /api/auth/profile": "Update user profile"
+    },
+    "heatmap": {
+      "GET /api/heatmap/data": "Fetch heatmap data points with optional filters (region, disease, date range)",
+      "GET /api/heatmap/regions": "Get all predefined regions with aggregated health indices",
+      "POST /api/heatmap/report": "Submit a new health data point (authenticated)",
+      "GET /api/heatmap/stats": "Get aggregated statistics for dashboard"
+    },
+    "nurse": {
+      "POST /api/nurse/chat": "Send message to AI nurse, receive response with symptom analysis",
+      "GET /api/nurse/history/:sessionId": "Get conversation history for a session",
+      "POST /api/nurse/diagnose": "Request preliminary diagnosis based on session symptoms",
+      "GET /api/nurse/sessions": "List all nurse chat sessions for current user"
+    },
+    "feed": {
+      "GET /api/feed/entries": "Get feed entries (paginated, filtered by type/visibility)",
+      "POST /api/feed/capture": "Upload a diagnostic capture (image/video) for analysis",
+      "POST /api/feed/analyze": "Trigger AI analysis on a feed entry",
+      "DELETE /api/feed/:id": "Delete a feed entry (owner only)"
+    },
+    "vapi": {
+      "POST /api/vapi/token": "Generate a temporary VAPI authentication token",
+      "POST /api/vapi/session": "Create a new VAPI call session",
+      "PUT /api/vapi/session/:id": "Update session status and transcript",
+      "GET /api/vapi/sessions": "List all VAPI sessions for current user"
+    }
+  },
+  "middleware": {
+    "auth_middleware": {
+      "file": "server/middleware/auth.js",
+      "purpose": "Verify Supabase JWT, attach user to request"
+    },
+    "cors": {
+      "origin": ["http://localhost:3000"],
+      "credentials": true
+    },
+    "rate_limiter": {
+      "window": "15 minutes",
+      "max_requests": 100,
+      "purpose": "Prevent API abuse"
+    }
+  },
+  "server_config": {
+    "entry_point": "server/index.js",
+    "port": 4000,
+    "package_json": "server/package.json"
+  }
+}

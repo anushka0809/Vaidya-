@@ -1,0 +1,273 @@
+/* ============================================
+   VAIDYA — AI Nurse Page Styles
+   ============================================ */
+
+.nurse-container {
+  display: flex;
+  height: calc(100vh - 220px);
+  margin: 0 var(--space-xl);
+  gap: var(--space-lg);
+}
+
+/* 3D Viewport */
+.nurse-3d-viewport {
+  flex: 1;
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.nurse-3d-viewport canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.viewport-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  color: var(--text-muted);
+}
+
+.nurse-avatar-placeholder {
+  position: relative;
+  width: 120px;
+  height: 150px;
+  animation: float 4s ease infinite;
+}
+
+.avatar-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 90px;
+  background: linear-gradient(180deg, rgba(108, 99, 255, 0.3) 0%, rgba(108, 99, 255, 0.1) 100%);
+  border-radius: 40px 40px var(--radius-md) var(--radius-md);
+  border: 1px solid rgba(108, 99, 255, 0.2);
+}
+
+.avatar-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 50px;
+  background: rgba(108, 99, 255, 0.2);
+  border-radius: 50%;
+  border: 1px solid rgba(108, 99, 255, 0.3);
+}
+
+.avatar-cross {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--clr-secondary);
+  opacity: 0.6;
+}
+
+.viewport-placeholder p {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.viewport-placeholder small {
+  font-size: var(--font-size-xs);
+  opacity: 0.5;
+}
+
+.nurse-status-badge {
+  position: absolute;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 6px 16px;
+  background: rgba(17, 24, 39, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--clr-success);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--clr-success);
+}
+
+/* Chat Panel */
+.nurse-chat-panel {
+  width: 400px;
+  min-width: 360px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: var(--space-lg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.chat-message {
+  display: flex;
+  gap: var(--space-sm);
+  animation: fadeInUp 0.3s ease;
+}
+
+.chat-message.user-msg {
+  flex-direction: row-reverse;
+}
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-base);
+  background: var(--bg-card);
+  flex-shrink: 0;
+}
+
+.msg-content {
+  max-width: 80%;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+}
+
+.user-msg .msg-content {
+  background: rgba(0, 212, 170, 0.1);
+  border-color: rgba(0, 212, 170, 0.2);
+}
+
+.msg-content p {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.msg-time {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-xs);
+}
+
+/* Chat Input */
+.chat-input-area {
+  padding: var(--space-md);
+  border-top: 1px solid var(--glass-border);
+}
+
+.symptom-chips {
+  display: flex;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: var(--space-xs);
+}
+
+.chip {
+  padding: 4px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.chip:hover {
+  border-color: var(--clr-primary);
+  color: var(--clr-primary);
+  background: rgba(0, 212, 170, 0.05);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.chat-input {
+  flex: 1;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  outline: none;
+  font-size: var(--font-size-sm);
+  transition: border-color var(--transition-fast);
+}
+
+.chat-input:focus {
+  border-color: var(--clr-primary);
+}
+
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
+
+.btn-send {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-primary);
+  border-radius: 50%;
+  color: var(--text-inverse);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.btn-send:hover {
+  box-shadow: var(--shadow-glow-primary);
+  transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+  .nurse-container {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .nurse-3d-viewport {
+    min-height: 300px;
+  }
+
+  .nurse-chat-panel {
+    width: 100%;
+    min-width: unset;
+    min-height: 400px;
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "project": "Vaidya Health Platform",
+  "dataset": "Frontend Tech Stack",
+  "version": "1.0.0",
+  "last_updated": "2026-04-15",
+  "stack": {
+    "build_tool": {
+      "name": "Vite",
+      "version": "^6.0.0",
+      "purpose": "Lightning-fast HMR, ES module bundling, and optimized production builds",
+      "config_file": "vite.config.js"
+    },
+    "language": {
+      "name": "Vanilla JavaScript (ES Modules)",
+      "purpose": "Zero-framework overhead for maximum template flexibility"
+    },
+    "styling": {
+      "name": "Vanilla CSS with Custom Properties",
+      "purpose": "Design system via CSS variables, glassmorphism, animations, responsive layouts",
+      "files": [
+        "src/css/global.css",
+        "src/css/landing.css",
+        "src/css/heatmap.css",
+        "src/css/nurse.css",
+        "src/css/livefeed.css",
+        "src/css/vapi.css",
+        "src/css/auth.css"
+      ]
+    },
+    "typography": {
+      "name": "Inter (Google Fonts)",
+      "weights": ["300", "400", "500", "600", "700", "800"],
+      "cdn": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    }
+  },
+  "features": [
+    {
+      "id": "video_intro",
+      "name": "Video Introduction",
+      "description": "Full-screen cinematic intro with autoplay video background, skip button, and animated text overlays",
+      "tech": ["HTML5 Video API", "CSS Animations", "IntersectionObserver"],
+      "entry_point": "src/js/intro.js",
+      "route": "/#intro"
+    },
+    {
+      "id": "landing_page",
+      "name": "Clean Interactive Landing Page + Basic Auth",
+      "description": "Glassmorphic landing page with animated hero section, feature cards, and Supabase-powered email/password authentication",
+      "tech": ["@supabase/supabase-js", "CSS Glassmorphism", "Form Validation"],
+      "entry_point": "src/js/auth.js",
+      "route": "/#home"
+    },
+    {
+      "id": "health_heatmap",
+      "name": "Health Heatmap (Leaflet)",
+      "description": "Interactive geographic health data visualization using Leaflet.js with custom tile layers, color-coded health risk zones, and real-time data overlays",
+      "tech": ["Leaflet ^1.9.4", "Leaflet.heat plugin", "GeoJSON"],
+      "entry_point": "src/js/heatmap.js",
+      "route": "/pages/heatmap",
+      "api_dependencies": ["/api/heatmap/data", "/api/heatmap/regions"]
+    },
+    {
+      "id": "nurse_3d",
+      "name": "AI Interactive Nurse (Three.js)",
+      "description": "3D animated nurse model rendered with Three.js, supports idle animations, speech sync, and interactive gestures",
+      "tech": ["Three.js ^0.170.0", "GLTFLoader", "AnimationMixer", "OrbitControls"],
+      "entry_point": "src/js/nurse.js",
+      "route": "/pages/nurse",
+      "api_dependencies": ["/api/nurse/chat", "/api/nurse/diagnosis"]
+    },
+    {
+      "id": "live_feed",
+      "name": "Live Feed / Multimodal Diagnostics",
+      "description": "Real-time camera feed with WebRTC for multimodal diagnostic capture (skin analysis, eye scan, etc.)",
+      "tech": ["MediaDevices API", "WebRTC", "Canvas API", "Supabase Realtime"],
+      "entry_point": "src/js/livefeed.js",
+      "route": "/pages/livefeed",
+      "api_dependencies": ["/api/feed/stream", "/api/feed/analyze"]
+    },
+    {
+      "id": "vapi_call",
+      "name": "VAPI AI Call UI",
+      "description": "Voice-based AI interaction interface using VAPI SDK for real-time voice calls with an AI health assistant",
+      "tech": ["@vapi-ai/web", "Web Audio API", "WebSocket"],
+      "entry_point": "src/js/vapi.js",
+      "route": "/pages/vapi",
+      "api_dependencies": ["/api/vapi/token", "/api/vapi/session"]
+    }
+  ],
+  "routing": {
+    "type": "Hash-based SPA Router",
+    "file": "src/js/router.js",
+    "routes": {
+      "/#intro": "Video Introduction",
+      "/#home": "Landing Page",
+      "/#login": "Auth Modal",
+      "/#register": "Auth Modal",
+      "/pages/heatmap": "Health Heatmap",
+      "/pages/nurse": "AI Nurse",
+      "/pages/livefeed": "Live Feed",
+      "/pages/vapi": "VAPI Call"
+    }
+  },
+  "libraries": {
+    "leaflet": {
+      "version": "^1.9.4",
+      "cdn_css": "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
+      "purpose": "Interactive map rendering for health heatmap"
+    },
+    "three": {
+      "version": "^0.170.0",
+      "purpose": "3D rendering engine for interactive nurse model"
+    },
+    "supabase_js": {
+      "version": "^2.45.0",
+      "purpose": "Authentication, realtime subscriptions, and database queries"
+    }
+  },
+  "design_system": {
+    "color_palette": {
+      "primary": "#00D4AA",
+      "primary_light": "#00FFD1",
+      "secondary": "#6C63FF",
+      "accent": "#FF6B9D",
+      "background_deep": "#0a0e17",
+      "background_surface": "#111827",
+      "background_card": "#1a2332",
+      "text_primary": "#e2e8f0",
+      "text_secondary": "#94a3b8",
+      "success": "#10b981",
+      "warning": "#f59e0b",
+      "danger": "#ef4444"
+    },
+    "effects": ["Glassmorphism", "Gradient Borders", "Glow Shadows", "Micro-animations", "Parallax Scroll"],
+    "breakpoints": {
+      "mobile": "480px",
+      "tablet": "768px",
+      "desktop": "1024px",
+      "wide": "1400px"
+    }
+  }
+}
