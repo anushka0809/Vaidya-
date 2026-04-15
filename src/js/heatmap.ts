@@ -3,14 +3,21 @@
    ============================================ */
 
 import { fetchFromTable, isSupabaseReady } from './supabase.js';
+import type { HeatmapDataPoint, HeatmapDBRow } from '../types/index.js';
 
-let map = null;
-let heatLayer = null;
-let markersLayer = null;
+// Extend Window for Leaflet loaded from CDN
+declare global {
+  interface Window {
+    L: typeof import('leaflet');
+  }
+}
+
+let map: L.Map | null = null;
+let markersLayer: L.LayerGroup | null = null;
 let initialized = false;
 
 // --- Sample/Demo Data ---
-const DEMO_HEATMAP_DATA = [
+const DEMO_HEATMAP_DATA: HeatmapDataPoint[] = [
   { lat: 28.6139, lng: 77.2090, intensity: 0.8, disease: 'respiratory', severity: 'high', region: 'New Delhi', population: 12500 },
   { lat: 19.0760, lng: 72.8777, intensity: 0.6, disease: 'cardiovascular', severity: 'medium', region: 'Mumbai', population: 8900 },
   { lat: 12.9716, lng: 77.5946, intensity: 0.4, disease: 'infectious', severity: 'low', region: 'Bangalore', population: 4200 },
@@ -23,35 +30,32 @@ const DEMO_HEATMAP_DATA = [
   { lat: 21.1702, lng: 72.8311, intensity: 0.35, disease: 'infectious', severity: 'low', region: 'Surat', population: 2900 },
 ];
 
-/**
- * Initialize the heatmap module
- */
-export function init() {
+const SEVERITY_COLORS: Record<string, string> = {
+  low: '#10b981',
+  medium: '#f59e0b',
+  high: '#ef4444',
+  critical: '#7c3aed',
+};
+
+export function init(): void {
   if (initialized) return;
   initialized = true;
-
   console.log('🗺️ Heatmap module loading...');
   initMap();
   setupFilters();
   loadData();
 }
 
-/**
- * Initialize Leaflet map
- */
-function initMap() {
+function initMap(): void {
   const mapContainer = document.getElementById('heatmap-map');
   if (!mapContainer) return;
 
-  // Remove placeholder
-  const placeholder = mapContainer.querySelector('.map-placeholder');
+  const placeholder = mapContainer.querySelector('.map-placeholder') as HTMLElement | null;
 
   try {
-    // Import Leaflet dynamically
     const L = window.L || null;
 
     if (!L) {
-      // Leaflet not loaded from CDN — load it dynamically
       loadLeafletScript().then(() => {
         createMap(mapContainer, placeholder);
       });
@@ -61,83 +65,60 @@ function initMap() {
   } catch (err) {
     console.warn('⚠️ Leaflet initialization failed:', err);
     if (placeholder) {
-      placeholder.querySelector('p').textContent = 'Map unavailable — install Leaflet to enable';
+      const p = placeholder.querySelector('p');
+      if (p) p.textContent = 'Map unavailable — install Leaflet to enable';
     }
   }
 }
 
-/**
- * Dynamically load Leaflet from CDN
- */
-function loadLeafletScript() {
+function loadLeafletScript(): Promise<void> {
   return new Promise((resolve, reject) => {
-    // Load CSS
     const css = document.createElement('link');
     css.rel = 'stylesheet';
     css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
     document.head.appendChild(css);
 
-    // Load JS
     const script = document.createElement('script');
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-    script.onload = resolve;
-    script.onerror = reject;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Failed to load Leaflet'));
     document.head.appendChild(script);
   });
 }
 
-/**
- * Create the Leaflet map instance
- */
-function createMap(container, placeholder) {
+function createMap(container: HTMLElement, placeholder: HTMLElement | null): void {
   const L = window.L;
   if (!L) return;
 
   if (placeholder) placeholder.style.display = 'none';
 
   map = L.map(container, {
-    center: [20.5937, 78.9629], // India center
+    center: [20.5937, 78.9629],
     zoom: 5,
     zoomControl: true,
     attributionControl: true,
   });
 
-  // Dark tile layer
   L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
     subdomains: 'abcd',
     maxZoom: 19,
   }).addTo(map);
 
-  // Create markers layer group
   markersLayer = L.layerGroup().addTo(map);
-
-  // Render demo data markers
   renderMarkers(DEMO_HEATMAP_DATA);
-
   console.log('✅ Leaflet map initialized');
 }
 
-/**
- * Render markers on the map
- * @param {Array} data - Heatmap data points
- */
-function renderMarkers(data) {
+function renderMarkers(data: HeatmapDataPoint[]): void {
   if (!map || !markersLayer) return;
   const L = window.L;
   if (!L) return;
 
   markersLayer.clearLayers();
 
-  const severityColors = {
-    low: '#10b981',
-    medium: '#f59e0b',
-    high: '#ef4444',
-    critical: '#7c3aed',
-  };
-
   data.forEach(point => {
-    const color = severityColors[point.severity] || '#94a3b8';
+    const color = SEVERITY_COLORS[point.severity] || '#94a3b8';
 
     const marker = L.circleMarker([point.lat, point.lng], {
       radius: 8 + point.intensity * 12,
@@ -161,33 +142,23 @@ function renderMarkers(data) {
       </div>
     `);
 
-    markersLayer.addLayer(marker);
+    markersLayer!.addLayer(marker);
   });
 
-  // Update stats
   updateStats(data);
 }
 
-/**
- * Setup filter event listeners
- */
-function setupFilters() {
-  const diseaseFilter = document.getElementById('heatmap-disease-filter');
-  const severityFilter = document.getElementById('heatmap-severity-filter');
+function setupFilters(): void {
+  const diseaseFilter = document.getElementById('heatmap-disease-filter') as HTMLSelectElement | null;
+  const severityFilter = document.getElementById('heatmap-severity-filter') as HTMLSelectElement | null;
 
-  const applyFilters = () => {
+  const applyFilters = (): void => {
     const disease = diseaseFilter?.value || 'all';
     const severity = severityFilter?.value || 'all';
 
     let filtered = [...DEMO_HEATMAP_DATA];
-
-    if (disease !== 'all') {
-      filtered = filtered.filter(d => d.disease === disease);
-    }
-    if (severity !== 'all') {
-      filtered = filtered.filter(d => d.severity === severity);
-    }
-
+    if (disease !== 'all') filtered = filtered.filter(d => d.disease === disease);
+    if (severity !== 'all') filtered = filtered.filter(d => d.severity === severity);
     renderMarkers(filtered);
   };
 
@@ -195,45 +166,38 @@ function setupFilters() {
   if (severityFilter) severityFilter.addEventListener('change', applyFilters);
 }
 
-/**
- * Update sidebar statistics
- * @param {Array} data
- */
-function updateStats(data) {
+function updateStats(data: HeatmapDataPoint[]): void {
   const totalEl = document.getElementById('hm-total-points');
   const avgEl = document.getElementById('hm-avg-index');
   const regionsEl = document.getElementById('hm-regions');
 
-  if (totalEl) totalEl.textContent = data.length;
+  if (totalEl) totalEl.textContent = String(data.length);
   if (avgEl) {
     const avg = data.reduce((sum, d) => sum + d.intensity, 0) / (data.length || 1);
     avgEl.textContent = (avg * 100).toFixed(1);
   }
   if (regionsEl) {
     const uniqueRegions = new Set(data.map(d => d.region));
-    regionsEl.textContent = uniqueRegions.size;
+    regionsEl.textContent = String(uniqueRegions.size);
   }
 }
 
-/**
- * Load data from Supabase or fall back to demo data
- */
-async function loadData() {
+async function loadData(): Promise<void> {
   if (!isSupabaseReady()) {
     console.log('ℹ️ Heatmap: Using demo data (Supabase not configured)');
     return;
   }
 
   try {
-    const { data, error } = await fetchFromTable('heatmap_data', {
+    const { data, error } = await fetchFromTable<HeatmapDBRow>('heatmap_data', {
       order: { column: 'recorded_at', ascending: false },
       limit: 500,
     });
 
-    if (error) throw error;
+    if (error) throw new Error(error);
 
     if (data && data.length > 0) {
-      const mapped = data.map(d => ({
+      const mapped: HeatmapDataPoint[] = data.map(d => ({
         lat: d.latitude,
         lng: d.longitude,
         intensity: d.health_index / 100,

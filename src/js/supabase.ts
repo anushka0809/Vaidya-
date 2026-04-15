@@ -2,23 +2,18 @@
    VAIDYA — Supabase Client
    ============================================ */
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import type { QueryOptions } from '../types/index.js';
 
-/**
- * Supabase Configuration
- * Reads from Vite environment variables (VITE_ prefix)
- */
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY: string = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-/** @type {import('@supabase/supabase-js').SupabaseClient | null} */
-let supabase = null;
+let supabase: SupabaseClient | null = null;
 
 /**
  * Get or create the Supabase client instance (singleton)
- * @returns {import('@supabase/supabase-js').SupabaseClient | null}
  */
-export function getSupabase() {
+export function getSupabase(): SupabaseClient | null {
   if (supabase) return supabase;
 
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
@@ -47,21 +42,20 @@ export function getSupabase() {
 
 /**
  * Check if Supabase is configured and available
- * @returns {boolean}
  */
-export function isSupabaseReady() {
+export function isSupabaseReady(): boolean {
   return !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 }
 
 /**
  * Helper: Fetch data from a Supabase table
- * @param {string} table - Table name
- * @param {object} [options] - Query options
- * @returns {Promise<{data: any[], error: any}>}
  */
-export async function fetchFromTable(table, options = {}) {
+export async function fetchFromTable<T = unknown>(
+  table: string,
+  options: QueryOptions = {}
+): Promise<{ data: T[]; error: string | null }> {
   const client = getSupabase();
-  if (!client) return { data: [], error: 'Supabase not configured' };
+  if (!client) return { data: [] as T[], error: 'Supabase not configured' };
 
   let query = client.from(table).select(options.select || '*');
 
@@ -82,30 +76,30 @@ export async function fetchFromTable(table, options = {}) {
   }
 
   const { data, error } = await query;
-  return { data: data || [], error };
+  return { data: (data || []) as T[], error: error?.message || null };
 }
 
 /**
  * Helper: Insert data into a Supabase table
- * @param {string} table - Table name
- * @param {object|object[]} rows - Data to insert
- * @returns {Promise<{data: any, error: any}>}
  */
-export async function insertIntoTable(table, rows) {
+export async function insertIntoTable<T = unknown>(
+  table: string,
+  rows: Record<string, unknown> | Record<string, unknown>[]
+): Promise<{ data: T | null; error: string | null }> {
   const client = getSupabase();
   if (!client) return { data: null, error: 'Supabase not configured' };
 
   const { data, error } = await client.from(table).insert(rows).select();
-  return { data, error };
+  return { data: data as T | null, error: error?.message || null };
 }
 
 /**
  * Helper: Subscribe to realtime changes on a table
- * @param {string} table - Table name
- * @param {function} callback - Callback for changes
- * @returns {object} Subscription object
  */
-export function subscribeToTable(table, callback) {
+export function subscribeToTable(
+  table: string,
+  callback: (payload: unknown) => void
+): ReturnType<SupabaseClient['channel']> | null {
   const client = getSupabase();
   if (!client) {
     console.warn('⚠️ Cannot subscribe: Supabase not configured');

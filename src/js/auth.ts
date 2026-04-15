@@ -3,32 +3,29 @@
    ============================================ */
 
 import { getSupabase, isSupabaseReady } from './supabase.js';
+import type { VaidyaUser } from '../types/index.js';
 
-/** @type {import('@supabase/supabase-js').User | null} */
-let currentUser = null;
+let currentUser: VaidyaUser | null = null;
 
 /**
  * Initialize auth UI event listeners
  */
-export function initAuth() {
-  // Auth trigger button
-  const authTrigger = document.getElementById('auth-trigger');
-  const heroGetStarted = document.getElementById('hero-get-started');
-  const authModal = document.getElementById('auth-modal');
-  const authBackdrop = document.getElementById('auth-modal-backdrop');
-  const authClose = document.getElementById('auth-modal-close');
-  const logoutBtn = document.getElementById('logout-btn');
+export function initAuth(): void {
+  const authTrigger = document.getElementById('auth-trigger') as HTMLButtonElement | null;
+  const heroGetStarted = document.getElementById('hero-get-started') as HTMLButtonElement | null;
+  const authModal = document.getElementById('auth-modal') as HTMLDivElement | null;
+  const authBackdrop = document.getElementById('auth-modal-backdrop') as HTMLDivElement | null;
+  const authClose = document.getElementById('auth-modal-close') as HTMLButtonElement | null;
+  const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement | null;
 
-  // Open modal
-  const openModal = () => {
+  const openModal = (): void => {
     if (authModal) authModal.style.display = 'flex';
   };
 
   if (authTrigger) authTrigger.addEventListener('click', openModal);
   if (heroGetStarted) heroGetStarted.addEventListener('click', openModal);
 
-  // Close modal
-  const closeModal = () => {
+  const closeModal = (): void => {
     if (authModal) authModal.style.display = 'none';
   };
 
@@ -36,9 +33,9 @@ export function initAuth() {
   if (authClose) authClose.addEventListener('click', closeModal);
 
   // Tab switching
-  const tabs = document.querySelectorAll('.auth-tab');
-  const loginForm = document.getElementById('login-form');
-  const registerForm = document.getElementById('register-form');
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.auth-tab');
+  const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
+  const registerForm = document.getElementById('register-form') as HTMLFormElement | null;
 
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
@@ -57,41 +54,41 @@ export function initAuth() {
 
   // Login form submit
   if (loginForm) {
-    loginForm.addEventListener('submit', async (e) => {
+    loginForm.addEventListener('submit', async (e: Event) => {
       e.preventDefault();
-      const email = document.getElementById('login-email').value;
-      const password = document.getElementById('login-password').value;
+      const email = (document.getElementById('login-email') as HTMLInputElement).value;
+      const password = (document.getElementById('login-password') as HTMLInputElement).value;
       const errorEl = document.getElementById('login-error');
 
       try {
         await login(email, password);
         closeModal();
       } catch (err) {
-        if (errorEl) errorEl.textContent = err.message;
+        if (errorEl) errorEl.textContent = (err as Error).message;
       }
     });
   }
 
   // Register form submit
   if (registerForm) {
-    registerForm.addEventListener('submit', async (e) => {
+    registerForm.addEventListener('submit', async (e: Event) => {
       e.preventDefault();
-      const name = document.getElementById('register-name').value;
-      const email = document.getElementById('register-email').value;
-      const password = document.getElementById('register-password').value;
+      const name = (document.getElementById('register-name') as HTMLInputElement).value;
+      const email = (document.getElementById('register-email') as HTMLInputElement).value;
+      const password = (document.getElementById('register-password') as HTMLInputElement).value;
       const errorEl = document.getElementById('register-error');
 
       try {
         await register(email, password, name);
         closeModal();
       } catch (err) {
-        if (errorEl) errorEl.textContent = err.message;
+        if (errorEl) errorEl.textContent = (err as Error).message;
       }
     });
   }
 
   // Google login
-  const googleBtn = document.getElementById('google-login-btn');
+  const googleBtn = document.getElementById('google-login-btn') as HTMLButtonElement | null;
   if (googleBtn) {
     googleBtn.addEventListener('click', loginWithGoogle);
   }
@@ -102,7 +99,7 @@ export function initAuth() {
   }
 
   // Escape key closes modal
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key === 'Escape') closeModal();
   });
 }
@@ -110,7 +107,7 @@ export function initAuth() {
 /**
  * Check for existing session on load
  */
-export async function checkSession() {
+export async function checkSession(): Promise<VaidyaUser | null> {
   if (!isSupabaseReady()) {
     console.log('ℹ️ Auth: Supabase not configured, running in demo mode');
     return null;
@@ -122,41 +119,40 @@ export async function checkSession() {
   try {
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
-      setCurrentUser(session.user);
-      return session.user;
+      const user: VaidyaUser = {
+        id: session.user.id,
+        email: session.user.email || '',
+        user_metadata: session.user.user_metadata as VaidyaUser['user_metadata'],
+      };
+      setCurrentUser(user);
+      return user;
     }
   } catch (err) {
-    console.warn('⚠️ Session check failed:', err.message);
+    console.warn('⚠️ Session check failed:', (err as Error).message);
   }
 
   return null;
 }
 
-/**
- * Login with email and password
- * @param {string} email
- * @param {string} password
- */
-async function login(email, password) {
+async function login(email: string, password: string): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) {
-    // Demo mode — simulate login
     setCurrentUser({ id: 'demo', email, user_metadata: { display_name: email.split('@')[0] } });
     return;
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
-  setCurrentUser(data.user);
+  if (data.user) {
+    setCurrentUser({
+      id: data.user.id,
+      email: data.user.email || '',
+      user_metadata: data.user.user_metadata as VaidyaUser['user_metadata'],
+    });
+  }
 }
 
-/**
- * Register with email, password, and display name
- * @param {string} email
- * @param {string} password
- * @param {string} displayName
- */
-async function register(email, password, displayName) {
+async function register(email: string, password: string, displayName: string): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) {
     setCurrentUser({ id: 'demo', email, user_metadata: { display_name: displayName } });
@@ -171,13 +167,16 @@ async function register(email, password, displayName) {
     },
   });
   if (error) throw error;
-  setCurrentUser(data.user);
+  if (data.user) {
+    setCurrentUser({
+      id: data.user.id,
+      email: data.user.email || '',
+      user_metadata: data.user.user_metadata as VaidyaUser['user_metadata'],
+    });
+  }
 }
 
-/**
- * Login with Google OAuth
- */
-async function loginWithGoogle() {
+async function loginWithGoogle(): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) {
     console.warn('⚠️ Google login requires Supabase configuration');
@@ -186,17 +185,12 @@ async function loginWithGoogle() {
 
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: {
-      redirectTo: window.location.origin,
-    },
+    options: { redirectTo: window.location.origin },
   });
   if (error) console.error('Google login error:', error);
 }
 
-/**
- * Logout current user
- */
-async function logout() {
+async function logout(): Promise<void> {
   const supabase = getSupabase();
   if (supabase) {
     await supabase.auth.signOut();
@@ -207,24 +201,16 @@ async function logout() {
   console.log('👋 Logged out');
 }
 
-/**
- * Set current user and update UI
- * @param {object} user
- */
-function setCurrentUser(user) {
+function setCurrentUser(user: VaidyaUser): void {
   currentUser = user;
   updateAuthUI(user);
-  console.log('👤 Authenticated:', user?.email);
+  console.log('👤 Authenticated:', user.email);
 }
 
-/**
- * Update UI elements based on auth state
- * @param {object|null} user
- */
-function updateAuthUI(user) {
-  const authTrigger = document.getElementById('auth-trigger');
-  const userMenu = document.getElementById('user-menu');
-  const userAvatar = document.getElementById('user-avatar');
+function updateAuthUI(user: VaidyaUser | null): void {
+  const authTrigger = document.getElementById('auth-trigger') as HTMLElement | null;
+  const userMenu = document.getElementById('user-menu') as HTMLElement | null;
+  const userAvatar = document.getElementById('user-avatar') as HTMLElement | null;
 
   if (user) {
     if (authTrigger) authTrigger.style.display = 'none';
@@ -239,18 +225,10 @@ function updateAuthUI(user) {
   }
 }
 
-/**
- * Get the current authenticated user
- * @returns {object|null}
- */
-export function getCurrentUser() {
+export function getCurrentUser(): VaidyaUser | null {
   return currentUser;
 }
 
-/**
- * Check if user is authenticated
- * @returns {boolean}
- */
-export function isAuthenticated() {
+export function isAuthenticated(): boolean {
   return currentUser !== null;
 }

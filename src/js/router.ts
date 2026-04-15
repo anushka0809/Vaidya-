@@ -2,12 +2,22 @@
    VAIDYA — SPA Hash Router
    ============================================ */
 
+import type { PageId, RouteMap } from '../types/index.js';
+
+interface VaidyaApp {
+  showPage: (pageId: PageId) => void;
+  loadPageModule: (page: PageId) => Promise<unknown>;
+}
+
 /**
  * Simple hash-based router for SPA navigation.
  * Maps hash routes to page sections and lazy-loads feature modules.
  */
 export class Router {
-  constructor(app) {
+  private app: VaidyaApp;
+  private routes: RouteMap;
+
+  constructor(app: VaidyaApp) {
     this.app = app;
     this.routes = {
       '#home': 'home',
@@ -17,16 +27,14 @@ export class Router {
       '#vapi': 'vapi',
     };
 
-    // Listen for hash changes
     window.addEventListener('hashchange', () => this.handleRoute());
     window.addEventListener('popstate', () => this.handleRoute());
   }
 
   /**
    * Navigate to a hash route
-   * @param {string} hash - Target route hash (e.g., '#home')
    */
-  navigate(hash) {
+  navigate(hash: string): void {
     if (window.location.hash !== hash) {
       window.location.hash = hash;
     } else {
@@ -37,29 +45,24 @@ export class Router {
   /**
    * Handle current hash route
    */
-  async handleRoute() {
+  async handleRoute(): Promise<void> {
     const hash = window.location.hash || '#home';
-    const pageId = this.routes[hash] || 'home';
+    const pageId: PageId = this.routes[hash] || 'home';
 
-    // Show the page section
     this.app.showPage(pageId);
 
-    // Lazy-load the feature module if it's a subpage
     if (pageId !== 'home') {
       await this.app.loadPageModule(pageId);
     }
 
-    // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
-
     console.log(`📍 Route: ${hash} → ${pageId}`);
   }
 
   /**
    * Get current route
-   * @returns {string} Current page ID
    */
-  getCurrentRoute() {
+  getCurrentRoute(): PageId {
     const hash = window.location.hash || '#home';
     return this.routes[hash] || 'home';
   }

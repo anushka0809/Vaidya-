@@ -5,33 +5,22 @@
 import { Router } from './router.js';
 import { initAuth, checkSession } from './auth.js';
 import { initIntro } from './intro.js';
+import type { PageId, PageModule } from '../types/index.js';
 
 class VaidyaApp {
-  constructor() {
-    this.router = null;
-    this.currentPage = null;
-    this.moduleCache = {};
-  }
+  private router: Router | null = null;
+  private currentPage: PageId | null = null;
+  private moduleCache: Partial<Record<PageId, PageModule>> = {};
 
-  async init() {
+  async init(): Promise<void> {
     console.log('🏥 Vaidya Platform — Initializing...');
 
-    // Initialize router
     this.router = new Router(this);
-
-    // Initialize auth
     initAuth();
-
-    // Check existing session
     await checkSession();
-
-    // Setup navbar
     this.setupNavbar();
-
-    // Setup mobile menu
     this.setupMobileMenu();
 
-    // Start with intro or home
     const hasSeenIntro = sessionStorage.getItem('vaidya_intro_seen');
     if (!hasSeenIntro) {
       this.showIntro();
@@ -48,47 +37,45 @@ class VaidyaApp {
     console.log('✅ Vaidya Platform — Ready');
   }
 
-  showIntro() {
+  private showIntro(): void {
     const introSection = document.getElementById('intro-section');
     const navbar = document.getElementById('main-navbar');
-    
+
     if (introSection) {
       introSection.style.display = 'block';
-      navbar.style.display = 'none';
+      if (navbar) navbar.style.display = 'none';
       initIntro(() => {
         introSection.style.display = 'none';
-        navbar.style.display = 'block';
+        if (navbar) navbar.style.display = 'block';
         sessionStorage.setItem('vaidya_intro_seen', 'true');
-        this.router.navigate('#home');
+        this.router?.navigate('#home');
       });
     } else {
-      navbar.style.display = 'block';
-      this.router.navigate('#home');
+      if (navbar) navbar.style.display = 'block';
+      this.router?.navigate('#home');
     }
   }
 
-  setupNavbar() {
-    const links = document.querySelectorAll('.nav-link');
+  private setupNavbar(): void {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.nav-link');
     links.forEach(link => {
-      link.addEventListener('click', (e) => {
-        // Update active state
+      link.addEventListener('click', () => {
         links.forEach(l => l.classList.remove('active'));
         link.classList.add('active');
       });
     });
   }
 
-  setupMobileMenu() {
+  private setupMobileMenu(): void {
     const toggle = document.getElementById('mobile-menu-toggle');
     const navLinks = document.getElementById('nav-links');
-    
+
     if (toggle && navLinks) {
       toggle.addEventListener('click', () => {
         navLinks.classList.toggle('open');
       });
 
-      // Close on link click
-      navLinks.querySelectorAll('.nav-link').forEach(link => {
+      navLinks.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach(link => {
         link.addEventListener('click', () => {
           navLinks.classList.remove('open');
         });
@@ -98,33 +85,33 @@ class VaidyaApp {
 
   /**
    * Lazy-load a page module
-   * @param {string} page - Page identifier (heatmap, nurse, livefeed, vapi)
    */
-  async loadPageModule(page) {
+  async loadPageModule(page: PageId): Promise<PageModule | null> {
     if (this.moduleCache[page]) {
-      return this.moduleCache[page];
+      return this.moduleCache[page]!;
     }
 
     try {
-      let module;
+      let module: PageModule | null = null;
+
       switch (page) {
         case 'heatmap':
-          module = await import('./heatmap.js');
+          module = await import('./heatmap.js') as PageModule;
           break;
         case 'nurse':
-          module = await import('./nurse.js');
+          module = await import('./nurse.js') as PageModule;
           break;
         case 'livefeed':
-          module = await import('./livefeed.js');
+          module = await import('./livefeed.js') as PageModule;
           break;
         case 'vapi':
-          module = await import('./vapi.js');
+          module = await import('./vapi.js') as PageModule;
           break;
         default:
           return null;
       }
 
-      if (module && module.init) {
+      if (module?.init) {
         this.moduleCache[page] = module;
         module.init();
       }
@@ -137,26 +124,21 @@ class VaidyaApp {
 
   /**
    * Show a specific page section, hide others
-   * @param {string} pageId - Target page ID
    */
-  showPage(pageId) {
-    // Hide all page sections
-    document.querySelectorAll('.page-section').forEach(section => {
+  showPage(pageId: PageId): void {
+    document.querySelectorAll<HTMLElement>('.page-section').forEach(section => {
       section.style.display = 'none';
     });
 
-    // Show target page
     const target = document.getElementById(`page-${pageId}`);
     if (target) {
       target.style.display = 'block';
       target.classList.add('animate-fade-in');
 
-      // Ensure navbar is visible on all pages except intro
       const navbar = document.getElementById('main-navbar');
       if (navbar) navbar.style.display = 'block';
 
-      // Update active nav link
-      document.querySelectorAll('.nav-link').forEach(link => {
+      document.querySelectorAll<HTMLAnchorElement>('.nav-link').forEach(link => {
         link.classList.toggle('active', link.dataset.page === pageId);
       });
     }
