@@ -13,16 +13,22 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist',
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        welcome: resolve(__dirname, 'welcome/index.html'),
+        heatmap: resolve(__dirname, 'heatmap/index.html'),
+        nurse: resolve(__dirname, 'nurse/index.html'),
+        livefeed: resolve(__dirname, 'livefeed/index.html'),
+        vapi: resolve(__dirname, 'vapi/index.html'),
       },
     },
+    outDir: 'dist',
+    sourcemap: true,
   },
   server: {
     port: 3000,
-    open: true,
+    open: '/',
     proxy: {
       '/api': {
         target: 'http://localhost:4000',

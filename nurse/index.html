@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Vaidya AI Nurse — Interactive 3D health assistant with VRoid model" />
+  <title>AI Nurse | Vaidya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/css/global.css" />
+  <link rel="stylesheet" href="/src/css/nurse.css" />
+  <style>
+    .subpage-layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .subpage-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 32px; background: var(--bg-surface); border-bottom: 1px solid var(--glass-border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .subpage-header .back-link { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .subpage-header .back-link:hover { color: var(--clr-primary); }
+    .subpage-header h1 { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #00D4AA, #6C63FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+    .subpage-nav { display: flex; gap: 6px; }
+    .subpage-nav a { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: all 0.2s; }
+    .subpage-nav a:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .subpage-nav a.active { background: rgba(0, 212, 170, 0.1); color: var(--clr-primary); }
+    .subpage-body { flex: 1; padding: 24px 32px; }
+  </style>
+</head>
+<body>
+  <div class="subpage-layout">
+    <header class="subpage-header">
+      <a href="/" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Home
+      </a>
+      <h1>🩺 AI Interactive Nurse</h1>
+      <nav class="subpage-nav">
+        <a href="/heatmap/">Heatmap</a>
+        <a href="/nurse/" class="active">Nurse</a>
+        <a href="/livefeed/">Diagnostics</a>
+        <a href="/vapi/">VAPI</a>
+      </nav>
+    </header>
+
+    <div class="subpage-body">
+      <div class="nurse-container" style="display:flex; gap:24px; height:calc(100vh - 140px);">
+        
+        <!-- 3D VIEWPORT: Ankesh — VRoid Nurse Model (Three.js) -->
+        <div id="nurse-viewport" style="flex:1.2; border-radius:16px; overflow:hidden; background:var(--bg-card); border:1px solid var(--glass-border); position:relative; min-height:500px;">
+          <div class="viewport-placeholder" style="display:flex; align-items:center; justify-content:center; height:100%; flex-direction:column; gap:16px;">
+            <div style="font-size:64px;">🧑‍⚕️</div>
+            <h3 style="color:var(--text-primary); font-size:18px; font-weight:600; margin:0;">VRoid Nurse Model</h3>
+            <p style="color:var(--text-muted); font-size:13px; text-align:center; max-width:300px;">
+              Ankesh: Load VRoid nurse model here using Three.js + VRM loader. 
+              Place <code>.vrm</code> file in <code>/public/assets/models/</code>
+            </p>
+            <div style="padding:12px 20px; background:rgba(108,99,255,0.1); border:1px solid rgba(108,99,255,0.2); border-radius:10px; font-size:12px; color:#8B83FF;">
+              💡 Use @pixiv/three-vrm for VRoid model loading
+            </div>
+          </div>
+
+          <!-- Nurse mood/status indicator -->
+          <div id="nurse-status" style="position:absolute; bottom:16px; left:16px; padding:8px 16px; background:rgba(0,0,0,0.6); border-radius:8px; font-size:12px; color:var(--clr-primary); backdrop-filter:blur(8px);">
+            🟢 Nurse is ready
+          </div>
+        </div>
+
+        <!-- CHAT PANEL -->
+        <aside style="width:400px; min-width:360px; display:flex; flex-direction:column; background:var(--bg-card); border-radius:16px; border:1px solid var(--glass-border); overflow:hidden;">
+          
+          <!-- Chat Header -->
+          <div style="padding:16px 20px; border-bottom:1px solid var(--glass-border); display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, #6C63FF, #00D4AA); display:flex; align-items:center; justify-content:center; font-size:16px;">🩺</div>
+            <div>
+              <div style="font-size:14px; font-weight:600; color:var(--text-primary);">Vaidya AI Nurse</div>
+              <div style="font-size:11px; color:var(--clr-primary);">Online • Ready to help</div>
+            </div>
+          </div>
+
+          <!-- Symptom Quick Chips -->
+          <div id="symptom-chips" style="padding:12px 20px; display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--glass-border);">
+            <button class="chip" data-symptom="headache" style="padding:4px 12px; border-radius:100px; border:1px solid var(--glass-border); background:var(--bg-elevated); color:var(--text-secondary); font-size:12px; cursor:pointer;">🤕 Headache</button>
+            <button class="chip" data-symptom="fever" style="padding:4px 12px; border-radius:100px; border:1px solid var(--glass-border); background:var(--bg-elevated); color:var(--text-secondary); font-size:12px; cursor:pointer;">🌡️ Fever</button>
+            <button class="chip" data-symptom="cough" style="padding:4px 12px; border-radius:100px; border:1px solid var(--glass-border); background:var(--bg-elevated); color:var(--text-secondary); font-size:12px; cursor:pointer;">😷 Cough</button>
+            <button class="chip" data-symptom="fatigue" style="padding:4px 12px; border-radius:100px; border:1px solid var(--glass-border); background:var(--bg-elevated); color:var(--text-secondary); font-size:12px; cursor:pointer;">😴 Fatigue</button>
+            <button class="chip" data-symptom="pain" style="padding:4px 12px; border-radius:100px; border:1px solid var(--glass-border); background:var(--bg-elevated); color:var(--text-secondary); font-size:12px; cursor:pointer;">💢 Pain</button>
+          </div>
+
+          <!-- Messages Area -->
+          <div id="nurse-messages" style="flex:1; padding:16px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div class="chat-message nurse-msg">
+              <div class="msg-avatar">🩺</div>
+              <div class="msg-content">
+                <p>Hello! I'm your Vaidya AI Nurse. How can I help you today? You can describe your symptoms or click a quick-select chip above.</p>
+                <span class="msg-time" style="font-size:10px; color:var(--text-muted);">Now</span>
+              </div>
+            </div>
+            <!-- TODO: Ankesh — Connect chat to AI backend, add typing indicator, animate nurse model on responses -->
+          </div>
+
+          <!-- Input Area -->
+          <div style="padding:16px 20px; border-top:1px solid var(--glass-border); display:flex; gap:10px;">
+            <input id="nurse-input" type="text" placeholder="Describe your symptoms..." style="flex:1; padding:10px 16px; background:var(--bg-elevated); border:1px solid var(--glass-border); border-radius:10px; color:var(--text-primary); font-size:14px; outline:none;" />
+            <button id="nurse-send-btn" style="padding:10px 16px; background:linear-gradient(135deg, #00D4AA, #00b894); border:none; border-radius:10px; color:#0a0e17; font-weight:600; cursor:pointer; font-size:14px;">Send</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/js/nurse.ts"></script>
+</body>
+</html>

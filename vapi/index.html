@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Vaidya VAPI — Voice-based AI medical assistant" />
+  <title>VAPI Voice AI | Vaidya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/css/global.css" />
+  <link rel="stylesheet" href="/src/css/vapi.css" />
+  <style>
+    .subpage-layout { display: flex; flex-direction: column; min-height: 100vh; }
+    .subpage-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 32px; background: var(--bg-surface); border-bottom: 1px solid var(--glass-border); position: sticky; top: 0; z-index: 100; }
+    .subpage-header .back-link { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .subpage-header .back-link:hover { color: var(--clr-primary); }
+    .subpage-header h1 { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #00D4AA, #6C63FF); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; }
+    .subpage-nav { display: flex; gap: 6px; }
+    .subpage-nav a { padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-muted); text-decoration: none; transition: all 0.2s; }
+    .subpage-nav a:hover { background: rgba(255,255,255,0.05); color: var(--text-primary); }
+    .subpage-nav a.active { background: rgba(0, 212, 170, 0.1); color: var(--clr-primary); }
+    .subpage-body { flex: 1; padding: 24px 32px; }
+  </style>
+</head>
+<body>
+  <div class="subpage-layout">
+    <header class="subpage-header">
+      <a href="/" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Home
+      </a>
+      <h1>📞 VAPI Voice AI</h1>
+      <nav class="subpage-nav">
+        <a href="/heatmap/">Heatmap</a>
+        <a href="/nurse/">Nurse</a>
+        <a href="/livefeed/">Diagnostics</a>
+        <a href="/vapi/" class="active">VAPI</a>
+      </nav>
+    </header>
+
+    <div class="subpage-body">
+      <div class="vapi-container" style="display:flex; gap:24px; height:calc(100vh - 140px);">
+        
+        <!-- CALL AREA: Priya — VAPI API integration -->
+        <main style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg-card); border-radius:16px; border:1px solid var(--glass-border); position:relative; overflow:hidden;">
+          
+          <!-- Audio Visualization Rings -->
+          <div class="vapi-call-area" style="display:flex; flex-direction:column; align-items:center; gap:32px;">
+            <div style="position:relative; width:200px; height:200px; display:flex; align-items:center; justify-content:center;">
+              <!-- Animated rings -->
+              <div id="vapi-ring-1" style="position:absolute; width:200px; height:200px; border-radius:50%; border:2px solid rgba(0,212,170,0.15); transition:all 0.3s;"></div>
+              <div id="vapi-ring-2" style="position:absolute; width:160px; height:160px; border-radius:50%; border:2px solid rgba(108,99,255,0.2); transition:all 0.3s;"></div>
+              <div id="vapi-ring-3" style="position:absolute; width:120px; height:120px; border-radius:50%; border:2px solid rgba(0,212,170,0.25); transition:all 0.3s;"></div>
+              
+              <!-- Center Avatar -->
+              <div style="width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg, #00D4AA, #6C63FF); display:flex; align-items:center; justify-content:center; font-size:32px; z-index:1;">
+                🎙️
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div style="text-align:center;">
+              <p id="vapi-status-text" style="font-size:16px; font-weight:600; color:var(--text-primary); margin:0 0 8px;">Ready to Call</p>
+              <p style="font-size:12px; color:var(--text-muted); margin:0;">
+                Priya: Connect VAPI SDK (@vapi-ai/web) here
+              </p>
+            </div>
+
+            <!-- Call Controls -->
+            <div style="display:flex; gap:16px; align-items:center;">
+              <button id="vapi-mute-btn" disabled style="width:48px; height:48px; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--glass-border); color:var(--text-secondary); cursor:pointer; font-size:18px; transition: all 0.2s;">
+                🔇
+              </button>
+              <button id="vapi-call-btn" style="width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, #00D4AA, #00b894); border:none; color:#0a0e17; cursor:pointer; font-size:24px; font-weight:700; transition: all 0.2s; box-shadow:0 4px 20px rgba(0,212,170,0.3);">
+                📞
+              </button>
+              <button id="vapi-end-btn" disabled style="width:48px; height:48px; border-radius:50%; background:var(--bg-elevated); border:1px solid var(--glass-border); color:#ef4444; cursor:pointer; font-size:18px; transition: all 0.2s;">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- VAPI Config Display -->
+          <div style="position:absolute; bottom:20px; left:20px; right:20px; padding:16px; background:rgba(0,0,0,0.3); border-radius:12px; backdrop-filter:blur(8px);">
+            <p style="font-size:11px; color:var(--text-muted); margin:0 0 8px;">VAPI Configuration Placeholders:</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px; color:var(--text-muted);">
+              <div>• API Key: <span style="color:#f59e0b">Not Set</span></div>
+              <div>• Assistant ID: <span style="color:#f59e0b">Not Set</span></div>
+              <div>• Webhook URL: <span style="color:#f59e0b">Not Set</span></div>
+              <div>• Voice Model: <span style="color:#f59e0b">Default</span></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- TRANSCRIPT PANEL -->
+        <aside style="width:400px; min-width:360px; display:flex; flex-direction:column; background:var(--bg-card); border-radius:16px; border:1px solid var(--glass-border); overflow:hidden;">
+          <div style="padding:16px 20px; border-bottom:1px solid var(--glass-border); display:flex; align-items:center; justify-content:space-between;">
+            <h3 style="color:var(--text-primary); font-size:14px; font-weight:600; margin:0;">Live Transcript</h3>
+            <span style="font-size:11px; color:var(--text-muted);">Real-time</span>
+          </div>
+
+          <div id="vapi-transcript-entries" style="flex:1; padding:16px 20px; overflow-y:auto; display:flex; flex-direction:column; gap:12px;">
+            <div class="transcript-placeholder" style="display:flex; align-items:center; justify-content:center; height:100%; flex-direction:column; gap:12px;">
+              <div style="font-size:40px; opacity:0.4;">💬</div>
+              <p style="color:var(--text-muted); font-size:13px; text-align:center;">Start a call to see the live transcript</p>
+              <div style="margin-top:12px; padding:16px; background:var(--bg-elevated); border-radius:12px; width:100%;">
+                <p style="font-size:11px; color:var(--text-muted); margin:0 0 8px;">Priya's VAPI tasks:</p>
+                <ul style="font-size:11px; color:var(--text-muted); margin:0; padding-left:16px; line-height:1.8;">
+                  <li>Connect @vapi-ai/web SDK</li>
+                  <li>Set up assistant configuration</li>
+                  <li>Handle speech-to-text transcript</li>
+                  <li>Implement call controls (mute, end)</li>
+                  <li>Save session to Supabase</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Session Info Footer -->
+          <div style="padding:16px 20px; border-top:1px solid var(--glass-border); display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+            <span>Session: —</span>
+            <span>Duration: 00:00</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/js/vapi.ts"></script>
+</body>
+</html>
